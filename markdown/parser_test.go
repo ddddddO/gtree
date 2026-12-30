@@ -285,3 +285,27 @@ func TestParser_ParseFourSpaces(t *testing.T) {
 		})
 	}
 }
+
+func TestParser_ParseTrimsTrailingWhitespace(t *testing.T) {
+	tests := []struct {
+		name string
+		row  string
+		want string
+	}{
+		{name: "spaces", row: "- a   ", want: "a"},
+		{name: "tabs", row: "- a\t\t", want: "a"},
+		{name: "spaces and tabs", row: "- a \t \t", want: "a"},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got, err := NewParser().Parse(tt.row)
+			if err != nil {
+				t.Fatalf("Parse(%q) returned error: %v", tt.row, err)
+			}
+			if got.text != tt.want {
+				t.Errorf("Parse(%q).text = %q, want %q", tt.row, got.text, tt.want)
+			}
+		})
+	}
+}
