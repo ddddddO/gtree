@@ -66,6 +66,7 @@ func (p *Parser) Parse(row string) (*Markdown, error) {
 	}
 
 	text := strings.TrimPrefix(afterText, space)
+	text = strings.TrimRight(text, space+tab)
 	if len(text) == 0 {
 		return nil, ErrEmptyText
 	}
