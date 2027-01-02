@@ -2,6 +2,7 @@ package gtree_test
 
 import (
 	"bytes"
+	"context"
 	"fmt"
 	"strings"
 	"testing"
@@ -68,7 +69,7 @@ root1
 		{
 			name:    "case(succeeded/massive)",
 			root:    tu.Prepare(),
-			options: []gtree.Option{gtree.WithMassive(nil)},
+			options: []gtree.Option{gtree.WithMassive(context.Background())},
 			out: out{
 				output: strings.TrimLeft(`
 root
@@ -160,7 +161,7 @@ root1
 		{
 			name:    "case(succeeded/massive)",
 			root:    tu.Prepare(),
-			options: []gtree.Option{gtree.WithMassive(nil)},
+			options: []gtree.Option{gtree.WithMassive(context.Background())},
 			out: out{
 				output: strings.TrimLeft(`
 root

@@ -119,7 +119,7 @@ func (v verifyError) Error() string {
 	tabPrefix := func(arr []string) string {
 		var tmp strings.Builder
 		for i := range arr {
-			tmp.WriteString(fmt.Sprintf("\t%s\n", arr[i]))
+			fmt.Fprintf(&tmp, "\t%s\n", arr[i])
 		}
 		return tmp.String()
 	}

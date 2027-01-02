@@ -167,11 +167,11 @@ func (cs *colorizeSpreaderPipeline) spread(ctx context.Context, w io.Writer, roo
 				cs.fileCounter.reset()
 				cs.dirCounter.reset()
 
-				if _, err := bw.WriteString(
-					fmt.Sprintf(
-						"%s\n%s\n",
-						cs.spreadBranch(root),
-						cs.summary()),
+				if _, err := fmt.Fprintf(
+					bw,
+					"%s\n%s\n",
+					cs.spreadBranch(root),
+					cs.summary(),
 				); err != nil {
 					errc <- err
 					return

@@ -223,7 +223,7 @@ WalkerNode's methods called...
 			buf := &bytes.Buffer{}
 			callback := func(wn *gtree.WalkerNode) error {
 				fmt.Fprintln(buf, "WalkerNode's methods called...")
-				fmt.Fprintf(buf, "\tName     : %s\n", wn.Name())
+				fmt.Fprintf(buf, "\tName     : %s\n", wn.Name()) //nolint:govet // keep covering the deprecated method
 				fmt.Fprintf(buf, "\tValue    : %s\n", wn.Value())
 				fmt.Fprintf(buf, "\tBranch   : %s\n", wn.Branch())
 				fmt.Fprintf(buf, "\tRow      : %s\n", wn.Row())

@@ -12,6 +12,20 @@ import (
 func main() {
 	fmt.Printf("exapmle\n\n")
 
+	for _, or := range sampleOutputers() {
+		if err := or.Output(); err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			os.Exit(1)
+		}
+	}
+
+	if err := sampleWalker(); err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
+}
+
+func sampleOutputers() []adapter.Outputer {
 	dataTab := strings.NewReader(strings.TrimSpace(`
 - a
 	- i
@@ -57,22 +71,10 @@ func main() {
 		Data: dataFourSpaces,
 	}
 
-	outputer := []adapter.Outputer{
+	return []adapter.Outputer{
 		tab,
 		spacesTwo,
 		spacesFour,
-	}
-
-	for _, or := range outputer {
-		if err := or.Output(); err != nil {
-			fmt.Fprintln(os.Stderr, err)
-			os.Exit(1)
-		}
-	}
-
-	if err := sampleWalker(); err != nil {
-		fmt.Fprintln(os.Stderr, err)
-		os.Exit(1)
 	}
 }
 
