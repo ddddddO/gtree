@@ -80,7 +80,7 @@ func actionOutput(ctx context.Context, c *cli.Command) error {
 	omitIndex := c.Bool("omit-index")
 	level := c.Int("level")
 	if c.IsSet("level") && level <= 0 {
-		return errors.New("invalid level, must be greater than 0.")
+		return errors.New("invalid level, must be greater than 0")
 	}
 
 	return output(os.Stdout, os.Stdin, root, omitIndex, level)

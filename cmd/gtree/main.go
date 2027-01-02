@@ -19,7 +19,84 @@ var (
 )
 
 func main() {
-	commonFlags := []cli.Flag{
+	if err := newApp().Run(context.Background(), os.Args); err != nil {
+		fmt.Fprint(os.Stderr, err)
+	}
+}
+
+func newApp() *cli.Command {
+	green := color.New(color.FgHiGreen).SprintFunc()
+
+	return &cli.Command{
+		Name: "gtree",
+		Usage: "This CLI uses Markdown to generate directory trees and directories itself, and also verifies directories." + "\n" +
+			fmt.Sprintf("The symbols that can be used in Markdown are '%s', '%s', '%s', and '%s'.", green("-"), green("+"), green("*"), green("#")) + "\n" +
+			"Within Markdown, indentation represents hierarchy. The indentation can be whatever you specify, but use the same pattern.",
+		Version:  fmt.Sprintf("%s / revision %s", Version, Revision),
+		Commands: newCommands(),
+	}
+}
+
+func newCommands() []*cli.Command {
+	return []*cli.Command{
+		{
+			Name:    "output",
+			Aliases: []string{"o", "out"},
+			Usage: "Outputs tree from markdown.\n" +
+				"Let's try 'gtree template | gtree output'.",
+			Flags:  append(commonFlags(), outputFlags()...),
+			Before: notExistArgs,
+			Action: actionOutput,
+		},
+		{
+			Name:    "mkdir",
+			Aliases: []string{"m"},
+			Usage: "Makes directories and files from markdown. It is possible to dry run.\n" +
+				"Let's try 'gtree template | gtree mkdir -e .go -e .md -e Makefile'.",
+			Flags:  append(commonFlags(), mkdirFlags()...),
+			Before: notExistArgs,
+			Action: actionMkdir,
+		},
+		{
+			Name:    "verify",
+			Aliases: []string{"vf"},
+			Usage: "Verifies tree structure represented in markdown by comparing it with existing directories.\n" +
+				"Let's try 'gtree template | gtree verify'.",
+			Flags:  append(commonFlags(), verifyFlags()...),
+			Before: notExistArgs,
+			Action: actionVerify,
+		},
+		{
+			Name:    "template",
+			Aliases: []string{"t", "tmpl"},
+			Usage:   "Outputs markdown template. Use it to try out gtree CLI.",
+			Flags:   templateFlags(),
+			Before:  notExistArgs,
+			Action:  actionTemplate,
+		},
+		{
+			Name:    "web",
+			Aliases: []string{"w", "www"},
+			Usage:   "Opens \"Tree Maker\" in your browser and shows the URL in terminal.",
+			Flags:   webFlags(),
+			Before:  notExistArgs,
+			Action:  actionWeb,
+		},
+		{
+			Name:    "version",
+			Aliases: []string{"v"},
+			Usage:   "Prints the version.",
+			Before:  notExistArgs,
+			Action: func(ctx context.Context, c *cli.Command) error {
+				fmt.Printf("gtree version %s / revision %s\n", Version, Revision)
+				return nil
+			},
+		},
+	}
+}
+
+func commonFlags() []cli.Flag {
+	return []cli.Flag{
 		&cli.StringFlag{
 			Name:        "file",
 			Aliases:     []string{"f"},
@@ -27,8 +104,10 @@ func main() {
 			DefaultText: "stdin",
 		},
 	}
+}
 
-	outputFlags := []cli.Flag{
+func outputFlags() []cli.Flag {
+	return []cli.Flag{
 		&cli.BoolFlag{
 			Name:    "massive",
 			Aliases: []string{"m"},
@@ -55,8 +134,10 @@ func main() {
 			Usage:   "follow changes in markdown file.",
 		},
 	}
+}
 
-	mkdirFlags := []cli.Flag{
+func mkdirFlags() []cli.Flag {
+	return []cli.Flag{
 		&cli.BoolFlag{
 			Name:    "dry-run",
 			Aliases: []string{"d"},
@@ -73,8 +154,10 @@ func main() {
 			DefaultText: "current directory",
 		},
 	}
+}
 
-	verifyFlags := []cli.Flag{
+func verifyFlags() []cli.Flag {
+	return []cli.Flag{
 		&cli.StringFlag{
 			Name:        "target-dir",
 			Usage:       "set this option if you want to specify the directory you want to verify.",
@@ -86,89 +169,24 @@ func main() {
 			DefaultText: "non strict",
 		},
 	}
+}
 
-	templateFlags := []cli.Flag{
+func templateFlags() []cli.Flag {
+	return []cli.Flag{
 		&cli.BoolFlag{
 			Name:    "description",
 			Aliases: []string{"desc"},
 			Usage:   "show gtree CLI description.",
 		},
 	}
+}
 
-	webFlags := []cli.Flag{
+func webFlags() []cli.Flag {
+	return []cli.Flag{
 		&cli.BoolFlag{
 			Name:  "wsl",
 			Usage: "specify this option if you are using WSL.",
 		},
-	}
-
-	green := color.New(color.FgHiGreen).SprintFunc()
-
-	app := &cli.Command{
-		Name: "gtree",
-		Usage: "This CLI uses Markdown to generate directory trees and directories itself, and also verifies directories." + "\n" +
-			fmt.Sprintf("The symbols that can be used in Markdown are '%s', '%s', '%s', and '%s'.", green("-"), green("+"), green("*"), green("#")) + "\n" +
-			"Within Markdown, indentation represents hierarchy. The indentation can be whatever you specify, but use the same pattern.",
-		Version: fmt.Sprintf("%s / revision %s", Version, Revision),
-		Commands: []*cli.Command{
-			{
-				Name:    "output",
-				Aliases: []string{"o", "out"},
-				Usage: "Outputs tree from markdown.\n" +
-					"Let's try 'gtree template | gtree output'.",
-				Flags:  append(commonFlags, outputFlags...),
-				Before: notExistArgs,
-				Action: actionOutput,
-			},
-			{
-				Name:    "mkdir",
-				Aliases: []string{"m"},
-				Usage: "Makes directories and files from markdown. It is possible to dry run.\n" +
-					"Let's try 'gtree template | gtree mkdir -e .go -e .md -e Makefile'.",
-				Flags:  append(commonFlags, mkdirFlags...),
-				Before: notExistArgs,
-				Action: actionMkdir,
-			},
-			{
-				Name:    "verify",
-				Aliases: []string{"vf"},
-				Usage: "Verifies tree structure represented in markdown by comparing it with existing directories.\n" +
-					"Let's try 'gtree template | gtree verify'.",
-				Flags:  append(commonFlags, verifyFlags...),
-				Before: notExistArgs,
-				Action: actionVerify,
-			},
-			{
-				Name:    "template",
-				Aliases: []string{"t", "tmpl"},
-				Usage:   "Outputs markdown template. Use it to try out gtree CLI.",
-				Flags:   templateFlags,
-				Before:  notExistArgs,
-				Action:  actionTemplate,
-			},
-			{
-				Name:    "web",
-				Aliases: []string{"w", "www"},
-				Usage:   "Opens \"Tree Maker\" in your browser and shows the URL in terminal.",
-				Flags:   webFlags,
-				Before:  notExistArgs,
-				Action:  actionWeb,
-			},
-			{
-				Name:    "version",
-				Aliases: []string{"v"},
-				Usage:   "Prints the version.",
-				Before:  notExistArgs,
-				Action: func(ctx context.Context, c *cli.Command) error {
-					fmt.Printf("gtree version %s / revision %s\n", Version, Revision)
-					return nil
-				},
-			},
-		},
-	}
-
-	if err := app.Run(context.Background(), os.Args); err != nil {
-		fmt.Fprint(os.Stderr, err)
 	}
 }
 

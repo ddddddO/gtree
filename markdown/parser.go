@@ -93,18 +93,17 @@ func (p *Parser) separateRow(row string) (int, string, error) {
 			continue
 		}
 
-		if len(before) != 0 {
+		if len(before) == 0 {
+			p.sep = ""
+		} else {
 			sep := strings.Split(before, "")[0]
-			if sep == space || sep == tab {
-				if p.sep == "" {
-					p.sep = sep
-				}
-			} else {
+			if sep != space && sep != tab {
 				err = ErrIncorrectFormat
 				continue
 			}
-		} else {
-			p.sep = ""
+			if p.sep == "" {
+				p.sep = sep
+			}
 		}
 
 		spaceCount := strings.Count(before, p.sep)

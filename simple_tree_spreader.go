@@ -243,7 +243,7 @@ func (cs *colorizeSpreaderSimple) spread(w io.Writer, roots []*Node) error {
 	for _, root := range roots {
 		cs.fileCounter.reset()
 		cs.dirCounter.reset()
-		ret.WriteString(fmt.Sprintf("%s\n%s\n", cs.spreadBranch(root), cs.summary()))
+		fmt.Fprintf(&ret, "%s\n%s\n", cs.spreadBranch(root), cs.summary())
 	}
 	return cs.write(w, ret.String())
 }
@@ -265,7 +265,10 @@ func (cs *colorizeSpreaderSimple) spreadIter(w io.Writer, rootIter iter.Seq2[*No
 
 			cs.fileCounter.reset()
 			cs.dirCounter.reset()
-			cs.write(w, fmt.Sprintf("%s\n%s\n", cs.spreadBranch(root), cs.summary()))
+			if err := cs.write(w, fmt.Sprintf("%s\n%s\n", cs.spreadBranch(root), cs.summary())); err != nil {
+				yield(err)
+				return
+			}
 		}
 	}
 }

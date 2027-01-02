@@ -1,6 +1,7 @@
 package gtree_test
 
 import (
+	"context"
 	"fmt"
 	"path/filepath"
 	"testing"
@@ -18,19 +19,19 @@ func TestVerifyFromRoot(t *testing.T) {
 		{
 			name:    "case(succeeded/massive)",
 			root:    prepareDirectoryRoot(),
-			options: []gtree.Option{gtree.WithMassive(nil)},
+			options: []gtree.Option{gtree.WithMassive(context.Background())},
 			wantErr: nil,
 		},
 		{
 			name:    "case(succeeded/specify target dir/strict mode)",
 			root:    prepareDirectoryFindPipe(),
-			options: []gtree.Option{gtree.WithTargetDir("example"), gtree.WithStrictVerify(), gtree.WithMassive(nil)},
+			options: []gtree.Option{gtree.WithTargetDir("example"), gtree.WithStrictVerify(), gtree.WithMassive(context.Background())},
 			wantErr: nil,
 		},
 		{
 			name:    "case(error/specify target dir)",
 			root:    prepareDirectoryFindPipeWithNoExistDirAndRequiredDir(),
-			options: []gtree.Option{gtree.WithTargetDir("example"), gtree.WithMassive(nil)},
+			options: []gtree.Option{gtree.WithTargetDir("example"), gtree.WithMassive(context.Background())},
 			wantErr: fmt.Errorf("Required paths does not exist:\n%s",
 				fmt.Sprintf("\t%s", filepath.Join("example", "find_pipe_programmable-gtree", "required!")),
 			),
@@ -38,7 +39,7 @@ func TestVerifyFromRoot(t *testing.T) {
 		{
 			name:    "case(error/specify target dir/strict mode)",
 			root:    prepareDirectoryFindPipeWithNoExistDirAndRequiredDir(),
-			options: []gtree.Option{gtree.WithTargetDir("example"), gtree.WithStrictVerify(), gtree.WithMassive(nil)},
+			options: []gtree.Option{gtree.WithTargetDir("example"), gtree.WithStrictVerify(), gtree.WithMassive(context.Background())},
 			wantErr: fmt.Errorf("Extra paths exist:\n%s\nRequired paths does not exist:\n%s",
 				fmt.Sprintf("\t%s", filepath.Join("example", "find_pipe_programmable-gtree", "main.go")),
 				fmt.Sprintf("\t%s", filepath.Join("example", "find_pipe_programmable-gtree", "required!")),
@@ -47,7 +48,7 @@ func TestVerifyFromRoot(t *testing.T) {
 		{
 			name:    "case(error/no exist root)",
 			root:    gtree.NewRoot("no_exist_root_dir"),
-			options: []gtree.Option{gtree.WithMassive(nil)},
+			options: []gtree.Option{gtree.WithMassive(context.Background())},
 			wantErr: fmt.Errorf("Required paths does not exist:\n%s",
 				fmt.Sprintf("\t%s", "no_exist_root_dir"),
 			),

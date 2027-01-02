@@ -1292,7 +1292,7 @@ children:
 func TestOutput_nilctx(t *testing.T) {
 	w := io.Discard
 	r := strings.NewReader(tu.SingleRoot)
-	if gotErr := gtree.OutputFromMarkdown(w, r, gtree.WithMassive(nil)); gotErr != nil {
+	if gotErr := gtree.OutputFromMarkdown(w, r, gtree.WithMassive(nil)); gotErr != nil { //nolint:staticcheck // intentionally nil to test the fallback to context.Background
 		t.Errorf("\ngotErr: \n%v\nwantErr: \n%v", gotErr, nil)
 	}
 }

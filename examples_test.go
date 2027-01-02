@@ -244,9 +244,9 @@ func ExampleWalkFromMarkdown_second() {
 }
 
 func ExampleOutputFromRoot() {
-	var root *gtree.Node = gtree.NewRoot("root")
+	root := gtree.NewRoot("root")
 	root.Add("child 1").Add("child 2").Add("child 3")
-	var child4 *gtree.Node = root.Add("child 1").Add("child 2").Add("child 4")
+	child4 := root.Add("child 1").Add("child 2").Add("child 4")
 	child4.Add("child 5")
 	child4.Add("child 6").Add("child 7")
 	root.Add("child 8")
@@ -287,9 +287,9 @@ func ExampleOutputFromRoot_second() {
 		logger: slog.New(slog.NewTextHandler(os.Stdout, nil)),
 	}
 
-	var root *gtree.Node = gtree.NewRoot("root")
+	root := gtree.NewRoot("root")
 	root.Add("child 1").Add("child 2").Add("child 3")
-	var child4 *gtree.Node = root.Add("child 1").Add("child 2").Add("child 4")
+	child4 := root.Add("child 1").Add("child 2").Add("child 4")
 	child4.Add("child 5")
 	child4.Add("child 6").Add("child 7")
 	root.Add("child 8")

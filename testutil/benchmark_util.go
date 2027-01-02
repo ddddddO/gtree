@@ -9,7 +9,7 @@ import (
 )
 
 func BenchmarkOfSimpleOutput(b *testing.B, roots string) {
-	BaseBenchmark(b, roots, gtree.WithNoUseIterOfSimpleOutput())
+	BaseBenchmark(b, roots, gtree.WithNoUseIterOfSimpleOutput()) //nolint:staticcheck // this option exists for benchmarks
 }
 
 func BenchmarkWithMassive(b *testing.B, roots string) {
